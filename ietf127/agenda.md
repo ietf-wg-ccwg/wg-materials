@@ -27,11 +27,15 @@
 
 ### Adopted Documents
 
-- **BBRv3**, [draft-ietf-ccwg-bbr](https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/), _Neal Cardwell_, 15 minutes
+- **BBRv3**, [draft-ietf-ccwg-bbr](https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/), _Neal Cardwell_, onsite, 15 minutes
 
-- **SCReAMv2**, [draft-ietf-ccwg-rfc8298bis-screamv2](https://datatracker.ietf.org/doc/draft-ietf-ccwg-rfc8298bis-screamv2/), _Ingemar Johansson_, 15 minutes
+- **SCReAMv2**, [draft-ietf-ccwg-rfc8298bis-screamv2](https://datatracker.ietf.org/doc/draft-ietf-ccwg-rfc8298bis-screamv2/), _Ingemar Johansson_, remote, 15 minutes
 
 
 ### Other Proposals
 
-* **Network Delivery Time Control**, [draft-ageneau-ccwg-ndtc](https://datatracker.ietf.org/doc/draft-ageneau-ccwg-ndtc/), _Paul-Louis Ageneau_, 5 minutes
+* **Network Delivery Time Control**, [draft-ageneau-ccwg-ndtc](https://datatracker.ietf.org/doc/draft-ageneau-ccwg-ndtc/), _Paul-Louis Ageneau_, remote, 5 minutes
+
+* **CUBACK: CUBIC Driven by the ACK Clock**, [draft-kazuho-ccwg-cuback](https://datatracker.ietf.org/doc/draft-kazuho-ccwg-cuback/), _Kazuho Oku_, onsite, 15 minutes
+
+* **Analysis for the Differences Between Standard Congestion Control Schemes**, [draft-nishida-ccwg-standard-cc-analysis](https://datatracker.ietf.org/doc/draft-nishida-ccwg-standard-cc-analysis/), _Yoshifumi Nishida_, 15 minutes
