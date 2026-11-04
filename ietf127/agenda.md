@@ -38,4 +38,6 @@
 
 * **CUBACK: CUBIC Driven by the ACK Clock**, [draft-kazuho-ccwg-cuback](https://datatracker.ietf.org/doc/draft-kazuho-ccwg-cuback/), _Kazuho Oku_, onsite, 15 minutes
 
-* **Analysis for the Differences Between Standard Congestion Control Schemes**, [draft-nishida-ccwg-standard-cc-analysis](https://datatracker.ietf.org/doc/draft-nishida-ccwg-standard-cc-analysis/), _Yoshifumi Nishida_, 15 minutes
+* **Analysis for the Differences Between Standard Congestion Control Schemes**, [draft-nishida-ccwg-standard-cc-analysis](https://datatracker.ietf.org/doc/draft-nishida-ccwg-standard-cc-analysis/), _Yoshifumi Nishida_, onsite, 15 minutes
+
+* **C4**, [draft-huitema-ccwg-c4-spec](https://datatracker.ietf.org/doc/draft-huitema-ccwg-c4-spec/), [draft-huitema-ccwg-c4-design](https://datatracker.ietf.org/doc/draft-huitema-ccwg-c4-design/), [draft-huitema-ccwg-c4-test](https://datatracker.ietf.org/doc/draft-huitema-ccwg-c4-test/), _Christian Huitema_, remote, 15 minutes
