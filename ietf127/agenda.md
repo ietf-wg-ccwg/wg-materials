@@ -23,16 +23,15 @@
 
 - **Chair Slides**, _Chairs_, 10 minutes
 
-- **Hackathon Updates**, 10 minutes
-
 ### Adopted Documents
 
 - **BBRv3**, [draft-ietf-ccwg-bbr](https://datatracker.ietf.org/doc/draft-ietf-ccwg-bbr/), _Neal Cardwell_, onsite, 15 minutes
 
 - **SCReAMv2**, [draft-ietf-ccwg-rfc8298bis-screamv2](https://datatracker.ietf.org/doc/draft-ietf-ccwg-rfc8298bis-screamv2/), _Ingemar Johansson_, remote, 15 minutes
 
-
 ### Other Proposals
+
+- **Hackathon Updates**, _Mohit P. Tahiliani_ and _Greg White_, 5+5 minutes
 
 * **Network Delivery Time Control**, [draft-ageneau-ccwg-ndtc](https://datatracker.ietf.org/doc/draft-ageneau-ccwg-ndtc/), _Paul-Louis Ageneau_, remote, 5 minutes
 
