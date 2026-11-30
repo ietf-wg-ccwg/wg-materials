@@ -21,25 +21,34 @@
 * Status of implementations: Linux TCP BBRv3, Google quiche, and Meta mvfst
 * Receiving good feedback
 
-**Martin Duke:** References earlier research on harm measurement and coexistence of BBR with Reno/CUBIC.
+**Martin Duke:** ICCRG had a presentation on harm, with a 2d plot that showed BBRv3 as bad-ish in some cases (Slide 71 [in this deck](https://datatracker.ietf.org/meeting/127/materials/slides-127-iccrg-improving-the-evaluation-of-heterogenous-congestion-control-algorithm-interactions-00)). Are you planning to address this?
 
-**Neal Cardwell:** BBRv2/v3 make bounded efforts to coexist with Reno/CUBIC, but major changes for coexistence at large BDPs are out of scope for the current draft.
+**Neal Cardwell:** We're in touch with the authors and supportive of the work. The charts are probably showing that BBRv2/v3 make bounded efforts to coexist with Reno and CUBIC. To allow Reno and CUBIC to match BBR throughput, we have to avoid causing packet loss for very long periods of time. We'll try to allow Reno to match BBR throughput up to a BDP of about 60 packets or an inter-loss epic of about 2-3 seconds. So BBR should be Reno and CUBIC-friendly for datacenter BDPs and up to 25-30 Mbps, but not larger, that's a known design limitation. I am experimenting with ideas in the lab, but that's a pretty substantial design change, which is probably out of scope of the current draft. My understanding of our intent here is to document the version we have now, knowing that it has these limitations.
 
-**Audience:** Fairness and throughput are well thought through, but not other factors like bufferbloat. Underscores the importance of more metrics.
+**Esteban Carisimo:** We often talk about fairness regarding throughput, but not about regarding buffer bloat, so the deployed algorithms increase latency observed by the users. Yes, maybe it's not fair in terms of throughput, but I wanted to underscore we're making huge progress in terms of latency.
 
-**Antonio:** Make this a good base for more research. Is pacing missing?
+**Reese Enghardt (chair):** I was encouraged to see both the results in ICCRG and the discussion about throughput, as well as discussions about harm metrics for responsiveness. I would love to see this type of research evolve.
 
-**Ian Swett:** Yes.
+**Antonio Vicente:** I found two issues recently, related to startup and extra ack. We can talk more offline, these are not pressing issues. Given the experimental nature of the RFC, we want to continue making progress on this, it can be a good stepping stone for research or drafts on this topic.
 
-**Adhitya:** Is there A/B testing for the client side?
+**Ian:** I implemented an improvement for startup, but the first version in production didn't do much. So the current draft uses a short window for extra ack. Until I get good production data, I'll stick with what is in the draft.
 
-**Ian Swett:** No.
+**Antonio:** The current startup phase of BBR falls behind slow start by a significant amount. There's adjustments to keep up, but they're papering over something else we don't fully understand.
 
-**(Audience):** Pacing on Linux?
+**Neal:** With an initial window of 32 and its current algorithm parameters, it matches traditional CUBIC fairly closely, see [this graph](https://github.com/google/bbr/blob/master/Documentation/startup/gain/analysis/bbr_startup_gain_graph.png).
 
-**Ian Swett:** Pacing is pretty good in Linux right now.
+**Adhitya Philip:** Is there AB testing for the client side, such as device uploads? 
+Ian: No. Most of the time, the client doesn't send very much. The only use case I found where I have control over are photo backups and uploads. Android uses a tweaked version of BBRv1 to make it less aggressive, I don't remember the details, but the code is open source.
 
-**Chairs:** Move towards WG Last Call.
+**Antonio:** Many client side are missing pacing for UDP, it's not widely supported in Mac or Windows, in user space. To implement BBR, you need pacing. Maybe you can have something coarser grained, perhaps another research topic.
+
+**Reese:** We had a few presentations about pacing in ICCRG and we also have [draft-irtf-iccrg-pacing](https://datatracker.ietf.org/doc/draft-irtf-iccrg-pacing/) regarding implementation considerations. Definitely more research is on this topic and on BBR on the client side in ICCRG.
+
+**Apoorv Kothari:** You can implement pacing in software or use the Linux FQ stuff. Do you know if one is better than the other, less or more CPU efficient?
+
+**Ian:** The Linux pacing is actually quite efficient and works quite well. We are not using it in the QUIC implementation because it works better on a client-side connected socket setup where you can set the pacing rate. It makes a lot of sense in an Android environment.
+
+**Chairs:** Let's resolve the open issues, open PRs, and then perhaps move towards Working Group Last Call.
 
 ## SCReAMv2
 
@@ -52,15 +61,19 @@
 * SCReAMv2 in L4S
 * SCReAMv2 in WebRTC
 
-**Martin Duke:** Is GoogleCC for L4S? And what is the scope of the comparison (Google Meet evaluations)?
+**Martin Duke:** In the Google Meet evaluation (slide 6), is GoogleCC Prague-compliant?
 
-**Ingemar Johansson:** No, the comparison is against non-L4S CC.
+**Ingemar Johansson:** No, GoogleCC is not L4S-capable. In this case, the majority of mobile clients don't have L4S enabled, so the comparison does not have L4S at all. But Per has been experimenting with the test network in Sweden. Hopefully L4S should make it better.
 
 * Open issues/topics: cross-traffic detection and remediation, with examples, to avoid SCReAM starving when competing with non-L4S TCP flows
 
-**Chairs:** Asked about the current state of implementations at Google and Ericsson.
+**Chairs:** What's the current state of implementations? There's Google's WebRTC implementations and Ericsson, any I missed?
 
-**Jonathan Lennox:** Yes, Jitsi Videobridge (not ready yet).
+**Jonathan Lennox:** Yes, I experimented with integrating it into the Jitsi video bridge, not ready yet. It's pretty close to the Google implementation.
+
+**Chairs:** What will be our criteria for deploying?
+
+**Ingemar:** More testing is needed. The WebRTC deployment decision will be up to Google. We don't have our own platforms. We want more people to implement and test, I will personally help where I can.
 
 ## Hackathon Updates: QUIC on ns-3
 
@@ -72,11 +85,11 @@ Presented by Mohit P. Tahiliani ([slides](https://datatracker.ietf.org/meeting/1
 * Also a rate-limited sender (msquic)
 * Resulted in good experiments and PRs on the underlying QUIC libraries, including a PR to picoquic
 
-**Antonio:** Keep it up.
+**Antonio:** Thank you for this work. Keep it up.
 
 **Mohit P. Tahiliani:** Thanks.
 
-**Alessandro:** MoQ-related use case?
+**Alessandro:** Thank you for this work. I think we have a MoQ-related use case as well.
 
 **Mohit P. Tahiliani:** Sure.
 
@@ -123,19 +136,21 @@ Presented by Greg White (CableLabs) ([slides](https://datatracker.ietf.org/meeti
 * Production results (Fastly A/B testing)
 * Next steps
 
-**Esteban:** This is also complex; check other CCs.
+**Esteban:** You structured the document as a comparison, I see the value when looking at the details but it was difficult to read the entire flow. How will this coexist with BBR? I'd like to hear more details about the design of the AB test.
 
-**Kazuho Oku:** Other CCs are helpful for the long run.
+**Kazuho Oku:** We might also do BBR, but CUBIC or ACK-driven CCs drive more safer, more mature, and less likely to have harm, which is helpful for the long run.
 
-**Yoshifumi Nishida:** Try bigger BDPs; test with ACK compression.
+**Yoshifumi Nishida:** You don't change the behavior in the Reno-friendly region, correct? (Yes.) In your results, does Cuback mostly stay in the Reno-friendly region? For testing, try bigger BDPs and test with ACK compression or ACK aggregation.
 
-**Kazuho Oku:** Measured with pacing.
+**Kazuho:** My understanding is that these benchmarks and the production results above 4 MB are all in the CUBIC region. Regarding ACK batching, all these measurements were with pacing set to all.
 
-**Lars Eggert:** Is this Fastly-only, or generally used in browsers? Consider academic venues, like a SIGCOMM paper.
+**Lars Eggert:** Is this Fastly-only, or should it be used more generally such as in browsers? Do you plan to find academic collaborators? A PhD student could get a really good SIGCOMM paper out of this. As one of the co-authors of the CUBIC RFC, the simplification aspects are very attractive.
 
-**Kazuho Oku:** Not keen on writing papers.
+**Kazuho:** The production results make me confident. I am not keen on writing papers.
 
-**Antonio:** No CUBIC implementation out there is correct. What are we accomplishing?
+**Antonio:** No CUBIC implementation out there is correct, which worries me. Shall we take a step back and ask what we are accomplishing with congestion controllers? Cubic growth is still slow, should we continue down this road, as it's similar to what already exists? Or should we try to look for faster growth when network conditions change dramatically?
+
+**Kazuho:** I agree. For this comparison, I had to vibe code CUBIC and filed an errata for the CUBIC RFC. This simplification allows us more experiments on ACK-driven controllers.
 
 ## Analysis for the Differences Between Standard Congestion Control Schemes
 
@@ -148,23 +163,33 @@ Presented by Greg White (CableLabs) ([slides](https://datatracker.ietf.org/meeti
   * Differences between Reno and CUBIC
 * Asks the WG whether this analysis could produce a reference document
 
-**Martin Duke:** RFC 9002 for QUIC is different because it is based on feedback that came later. Does not want a document.
+**Martin Duke:** RFC 9002 for QUIC is different because it incorporates learnings and the changed state of the Internet. I don't think anyone uses Reno in 5681 terms. Documenting these changes is probably not that useful. If there's a desire to clean up the position of the congestion control community into an updated version of something comprehensible, we could either clean up Reno into the current state in a protocol-neutral way, and this update 5681 and 9002, or alternatively do Cuback and not worry about Reno anymore. There's probably space for one of those but not both. I wouldn't mind an RFC along those lines as a proposed standard, but not something like this as a document.
 
-**Guillaume:** Looks forward to reading it. Wants to know why.
+**Yoshifumi:** Do you mean to make TCP Reno obsolete?
 
-**Neal Cardwell:** OK to document the rationale for the differences.
+**Martin:** If the community thinks we've learned something about Reno and point everyone at the latest version of it, we can do that. I question what real world impact it will have. Students can learn from 5681 or 9002, it doesn't really matter that they're different.
 
-**Rui Paulo:** A QUIC vs. TCP document is better.
+**Guillaume Hetier:** Thank you for putting this together. Just as a document, it was great, I had conversations about different congestion control for TCP and QUIC. I think there's value in documenting why we make those changes.
 
-**Lars Eggert:** Update the standard CC instead.
+**Neal:** Agree with Martin. OK to document the rationale for the differences. The QUIC RFC incorporated some of the real-world changes in the Linux TCP implementation. It'll be good to make the IETF documents match reality based on lived experience. Unclear if it's useful to invest time in Reno.
 
-**Apoorv:** Real production systems will diverge because of use cases.
+**Rui Paulo:** Agree with most of what was said. A QUIC vs. TCP document is far more important than explaining Reno vs. CUBIC.
 
-**Antonio:** CUBIC is dominant.
+**Eric Kinnear (chair):** Interested in the WG's thoughts on what is the real-world impact. If we update things to be protocol-agnostic, would it then make sense to make things consistent?
+
+**Lars Eggert:** In theory, bringing specs into alignment with reality is a good effort. But ideally we'd also align the implementations to the specs.
 
 **Poll:** "CCWG should work on this topic (update Reno and/or CUBIC)"
 * Yes: 26, No: 10, No Opinion: 7 (78 present when the poll closed)
 * Discussion to continue on the mailing list
+
+**Martin:** I responded No because what would be the positive influence of this document on the Internet?
+
+**Neal:** One positive influence is that QUIC has an approach that's newer and smarter but also more aggressive than the Linux TCP stack. Having the IETF bless these changes could make it easier to get these ideas into Linux.
+
+**Apoorv:** I looked at these details as a reference and then modify them based on measurements in real production systems. It will be useful to correct the reference point, but real production systems will diverge because of their use cases.
+
+**Antonio:** CUBIC is dominant and implementation correctness is difficult, especially in interactions with ratelimited increase. So maybe it's worth doing something, we need at least two things out there that can compete with each other to some extent.
 
 ## C4: Control Without Delay
 
@@ -178,6 +203,22 @@ Presented by Greg White (CableLabs) ([slides](https://datatracker.ietf.org/meeti
 * Fairness and sensitivity
 * Discussed results of 100 simulations
 * Next steps
+
+**Lars Eggert:** This is very far from adoption, it only has a few simulations. This needs more work, this is not ICCRG. It is not ready for deployment at scale.
+
+**Christian:** We understand the next step is controlled deployment. The AB testing is our version of that.
+
+**Jonathan Lennox:** Would the receive timestamp extension help here?
+
+**Christian:** Yes, we have an early version.
+
+**François Michel:** When those WiFi jitter events happen, it could be because the WiFi chip is doing frequency hopping. I would be interested in studying the comparison between what you're proposing VS not sending through the jitter event but recovering quickly.
+
+**Christian:** We studied that in actual deployments. There are three or four kinds of events in WiFi. Jitter could be due to collision due to hidden nodes, here we get buffered and then delivered alomst immediately.
+
+**Gorry Fairhurst:** What Lars said. It's good to see this deep understanding. We'd love to see data in ICCRG. Adoption here is predicated on many other things.
+
+**Chairs:** Second that, we have talked about stated intent to deploy and using things at scale for how we graduate from incubation to publishing things in CCWG. The union of ICCRG and CCWG brings us a great audience to get us there. So I would encourage you to keep discussing this.
 
 ## Action Items
 
